@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Respond to Ticket | NotifyMe</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        secondary: {
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        .support-gradient {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 50%, #bae6fd 100%);
+        }
+        .form-input {
+            border: 1px solid #000 !important;
+            border-radius: 0.375rem;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #0ea5e9 !important;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+        }
+        .form-textarea {
+            border: 1px solid #000 !important;
+            border-radius: 0.375rem;
+            padding: 0.75rem 1rem;
+            width: 100%;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        }
+        .form-textarea:focus {
+            outline: none;
+            border-color: #0ea5e9 !important;
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2);
+        }
+        .file-upload {
+            border: 2px dashed #000 !important;
+        }
+        .attachment-link {
+            display: inline-block;
+            margin-top: 5px;
+            color: #0ea5e9;
+        }
+        .attachment-link:hover {
+            text-decoration: underline;
+        }
+        .success-message {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .fade-in {
+            opacity: 1 !important;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-gray-800">
+<!-- Navigation -->
+<nav class="bg-white shadow-sm fixed w-full z-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+            <div class="flex">
+                <div class="flex-shrink-0 flex items-center">
+                    <i class="fas fa-bell text-primary-600 text-2xl mr-2"></i>
+                    <span class="text-xl font-bold text-gray-900">NotifyMe</span>
+                </div>
+                <div class="hidden sm:ml-6 sm:flex sm:space-x-8">
+                    <a href="index.html" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Home</a>
+                    <a href="index.html#features" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Features</a>
+                    <a href="index.html#about" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">About Us</a>
+                    <a href="gethelp.html" class="border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Contact</a>
+                    <a href="admin.html" class="border-primary-500 text-gray-900 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">Admin Panel</a>
+                </div>
+            </div>
+            <div class="hidden sm:ml-6 sm:flex sm:items-center">
+                <a href="login.html" class="bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-md text-sm font-medium transition duration-150 ease-in-out">Login</a>
+            </div>
+            <div class="-mr-2 flex items-center sm:hidden">
+                <button type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary-500" aria-controls="mobile-menu" aria-expanded="false">
+                    <span class="sr-only">Open main menu</span>
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Success Message Banner -->
+<div id="success-message" class="success-message fixed top-16 left-0 right-0 bg-green-100 border-l-4 border-green-500 text-green-700 p-4 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center">
+                <i class="fas fa-check-circle mr-3"></i>
+                <p class="font-medium">Response sent successfully! This ticket is now closed.</p>
+            </div>
+            <button type="button" onclick="hideSuccessMessage()" class="text-green-700 hover:text-green-900">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Hero Section -->
+<div class="support-gradient pt-24 pb-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <h1 class="text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl">
+            Respond to Ticket
+        </h1>
+        <p class="mt-4 text-xl text-gray-600 max-w-3xl mx-auto">
+            Provide support and assistance to customer inquiries.
+        </p>
+    </div>
+</div>
+
+<!-- Ticket Details and Response Form -->
+<div class="py-12 bg-gray-50 min-h-screen">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white shadow-md rounded-lg overflow-hidden mb-8">
+            <div class="px-6 py-5 bg-gray-50 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">Ticket Details</h3>
+            </div>
+            <div class="px-6 py-5" id="ticket-details">
+                <p>Loading ticket information...</p>
+            </div>
+        </div>
+
+        <div class="bg-white shadow-md rounded-lg overflow-hidden">
+            <div class="px-6 py-5 bg-gray-50 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">Your Response</h3>
+            </div>
+            <div class="px-6 py-5">
+                <form id="response-form">
+                    <div class="mb-6">
+                        <label for="response" class="block text-sm font-medium text-gray-700 mb-2">Response Message</label>
+                        <textarea id="response" name="response" rows="6" class="form-textarea" placeholder="Type your response to the customer here..." required></textarea>
+                    </div>
+
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Optional Attachment</label>
+                        <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md file-upload">
+                            <div class="space-y-1 text-center">
+                                <div class="flex text-sm text-gray-600">
+                                    <label for="attachment" class="relative cursor-pointer bg-white rounded-md font-medium text-primary-600 hover:text-primary-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-primary-500">
+                                        <span>Upload a file</span>
+                                        <input id="attachment" name="attachment" type="file" class="sr-only">
+                                    </label>
+                                    <p class="pl-1">or drag and drop</p>
+                                </div>
+                                <p class="text-xs text-gray-500">PNG, JPG, PDF up to 10MB</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end space-x-3">
+                        <button type="button" onclick="goBack()" class="inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                            Cancel
+                        </button>
+                        <button type="submit" id="submit-button" class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                            Send Response
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-white">
+    <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="col-span-2">
+                <h3 class="text-lg font-semibold text-gray-900">NotifyMe</h3>
+                <p class="mt-4 text-gray-500">
+                    The all-in-one solution for event management and bill reminders. Stay organized, stay on time.
+                </p>
+                <div class="mt-4 flex space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-gray-500">
+                        <span class="sr-only">Facebook</span>
+                        <i class="fab fa-facebook-f"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-gray-500">
+                        <span class="sr-only">Twitter</span>
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-gray-500">
+                        <span class="sr-only">Instagram</span>
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-gray-500">
+                        <span class="sr-only">LinkedIn</span>
+                        <i class="fab fa-linkedin-in"></i>
+                    </a>
+                </div>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold text-gray-900 tracking-wider uppercase">Solutions</h3>
+                <ul class="mt-4 space-y-4">
+                    <li>
+                        <a href="#" class="text-base text-gray-500 hover:text-gray-900">Personal</a>
+                    </li>
+                    <li>
+                        <a href="#" class="text-base text-gray-500 hover:text-gray-900">Business</a>
+                    </li>
+                    <li>
+                        <a href="#" class="text-base text-gray-500 hover:text-gray-900">Enterprise</a>
+                    </li>
+                    <li>
+                        <a href="#" class="text-base text-gray-500 hover:text-gray-900">Education</a>
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-sm font-semibold text-gray-900 tracking-wider uppercase">Support</h3>
+                <ul class="mt-4 space-y-4">
+                    <li>
+                        <a href="gethelp.html" class="text-base text-gray-500 hover:text-gray-900">Help Center</a>
+                    </li>
+                    <li>
+                        <a href="gethelp.html#contact" class="text-base text-gray-500 hover:text-gray-900">Contact Us</a>
+                    </li>
+                    <li>
+                        <a href="#" class="text-base text-gray-500 hover:text-gray-900">Privacy Policy</a>
+                    </li>
+                    <li>
+                        <a href="#" class="text-base text-gray-500 hover:text-gray-900">Terms of Service</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="mt-12 border-t border-gray-200 pt-8">
+            <p class="text-base text-gray-400 text-center">
+                &copy; 2025 NotifyMe, Inc. All rights reserved.
+            </p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const ticketId = params.get('ticketId');
+    let hasResponded = false;
+
+    // Check if this ticket has already been responded to
+    function checkIfResponded() {
+        const respondedTickets = JSON.parse(localStorage.getItem('respondedTickets') || '[]');
+        return respondedTickets.includes(ticketId);
+    }
+
+    // Mark ticket as responded to
+    function markAsResponded() {
+        const respondedTickets = JSON.parse(localStorage.getItem('respondedTickets') || '[]');
+        if (!respondedTickets.includes(ticketId)) {
+            respondedTickets.push(ticketId);
+            localStorage.setItem('respondedTickets', JSON.stringify(respondedTickets));
+        }
+        hasResponded = true;
+    }
+
+    // Show success message
+    function showSuccessMessage() {
+        const successMessage = document.getElementById('success-message');
+        successMessage.style.display = 'block';
+        setTimeout(() => {
+            successMessage.classList.add('fade-in');
+        }, 10);
+    }
+
+    // Hide success message
+    function hideSuccessMessage() {
+        const successMessage = document.getElementById('success-message');
+        successMessage.classList.remove('fade-in');
+        setTimeout(() => {
+            successMessage.style.display = 'none';
+        }, 500);
+    }
+
+    async function loadTicketDetails() {
+        try {
+            const res = await fetch(`http://localhost:8080/api/tickets/${ticketId}`);
+            const t = await res.json();
+
+            // Check if ticket is already closed/responded to
+            if (t.status === 'CLOSED' || checkIfResponded()) {
+                document.getElementById('response-form').innerHTML = `
+                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <i class="fas fa-exclamation-circle text-yellow-400"></i>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm text-yellow-700">
+                                    This ticket has already been responded to and is now closed.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                hasResponded = true;
+            }
+
+            document.getElementById('ticket-details').innerHTML = `
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <p class="text-sm font-medium text-gray-500">Ticket ID</p>
+            <p class="mt-1 text-sm text-gray-900">${t.ticketId}</p>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-gray-500">Customer Name</p>
+            <p class="mt-1 text-sm text-gray-900">${t.firstName} ${t.lastName}</p>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-gray-500">Email</p>
+            <p class="mt-1 text-sm text-gray-900">${t.email}</p>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-gray-500">Status</p>
+            <p class="mt-1 text-sm font-semibold ${t.status === 'OPEN' ? 'text-green-600' : 'text-gray-900'}">${t.status || 'OPEN'}</p>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-gray-500">Subject</p>
+            <p class="mt-1 text-sm text-gray-900">${t.subject}</p>
+          </div>
+          <div class="sm:col-span-2">
+            <p class="text-sm font-medium text-gray-500">Message</p>
+            <p class="mt-1 text-sm text-gray-900">${t.message}</p>
+            ${t.attachmentPath ? `<p class="mt-2"><a class="attachment-link" href="/${t.attachmentPath}" target="_blank">📎 View Customer Attachment</a></p>` : ""}
+          </div>
+        </div>
+      `;
+        } catch (error) {
+            console.error('Error loading ticket details:', error);
+            document.getElementById('ticket-details').innerHTML = '<p class="text-red-600">Error loading ticket details. Please try again.</p>';
+        }
+    }
+
+    document.getElementById('response-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        if (hasResponded) {
+            alert("This ticket has already been responded to.");
+            return;
+        }
+
+        const responseText = document.getElementById('response').value.trim();
+        const fileInput = document.getElementById('attachment');
+        const submitButton = document.getElementById('submit-button');
+
+        if (!responseText && fileInput.files.length === 0) {
+            alert("Please type a message or attach a file.");
+            return;
+        }
+
+        // Disable submit button to prevent multiple submissions
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Sending...';
+
+        try {
+            const fd = new FormData();
+            fd.append("responderEmail", "support@notifyme.com");
+            fd.append("response", responseText);
+            if (fileInput.files.length > 0) {
+                fd.append("attachment", fileInput.files[0]);
+            }
+
+            const res = await fetch(`http://localhost:8080/api/tickets/${ticketId}/respond`, {
+                method: 'PATCH',
+                body: fd
+            });
+
+            if (res.ok) {
+                // Mark as responded and show success message
+                markAsResponded();
+                showSuccessMessage();
+
+                // Update UI to show the ticket is now closed
+                const statusElement = document.querySelector('.text-sm.font-semibold');
+                if (statusElement) {
+                    statusElement.textContent = 'CLOSED';
+                    statusElement.classList.remove('text-green-600');
+                    statusElement.classList.add('text-gray-900');
+                }
+
+                // Redirect after a delay
+                setTimeout(() => {
+                    window.location.href = "admin.html";
+                }, 2000);
+            } else {
+                alert("Failed to send response!!!");
+                submitButton.disabled = false;
+                submitButton.innerHTML = 'Send Response';
+            }
+        } catch (error) {
+            console.error('Error submitting response:', error);
+            alert("Network error. Please try again.");
+            submitButton.disabled = false;
+            submitButton.innerHTML = 'Send Response';
+        }
+    });
+
+    function goBack() {
+        window.location.href = "admin.html";
+    }
+
+    // Load ticket details when page is ready
+    document.addEventListener('DOMContentLoaded', () => {
+        // Check if we've already responded to this ticket
+        hasResponded = checkIfResponded();
+        loadTicketDetails();
+    });
+</script>
+</body>
+</html>
